@@ -40,4 +40,6 @@ For a local `public/downloads/` APK, the included `public/_headers` sets the And
 
 Build with `npm run build` and publish the generated `out/` directory on Vercel, Cloudflare Pages, Netlify, or another static host. Configure the platform to use `out/` as its publish directory.
 
-The default `siteUrl` is a placeholder. Set the real domain before deployment so canonical URLs, QR codes, social links, and sitemap entries point to the live site.
+`siteUrl` is set to the current Vercel production URL. If you add a custom domain or deploy under a different project URL, update it before rebuilding so canonical URLs, QR codes, social links, and sitemap entries point to the live site.
+
+The initial Vercel deployment was uploaded as a static export. GitHub pushes do not trigger a new Vercel deployment until the private repository is connected in the Vercel project’s Git settings. The GitHub account that owns the repository must be authorized for the Vercel integration.

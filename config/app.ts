@@ -1,6 +1,6 @@
 export const APP_CONFIG = {
   appName: "Milk Management",
-  siteUrl: "https://example.com",
+  siteUrl: "https://milk-management-mu.vercel.app",
   apkAvailable: false,
   apkUrl: "",
   version: "0.1.0",
