@@ -1,0 +1,15 @@
+export const APP_CONFIG = {
+  appName: "Milk Management",
+  siteUrl: "https://example.com",
+  apkAvailable: false,
+  apkUrl: "",
+  version: "0.1.0",
+  releaseDate: "",
+  fileSize: "",
+  minAndroid: "Android 6.0+",
+  sha256: "",
+  whatsappNumber: "",
+  playStoreUrl: "",
+  formEndpoint: "",
+  releaseNotes: [] as string[],
+};
