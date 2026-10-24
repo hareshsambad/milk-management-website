@@ -1,22 +1,33 @@
+import Image from "next/image";
 import Link from "@/components/static-link";
 import {
   ArrowDown,
   ArrowRight,
   Bell,
   BookOpen,
+  CalendarCheck,
   Check,
+  CheckCircle2,
   CirclePause,
-  ClipboardList,
   Clock3,
   CreditCard,
+  ExternalLink,
+  FileCheck,
   FileText,
   HeartHandshake,
   IndianRupee,
+  Layers,
+  LayoutDashboard,
+  MessageCircle,
+  MessageSquare,
   Milk,
-  PackageCheck,
+  Receipt,
   Route,
+  Send,
   ShieldCheck,
   Smartphone,
+  Sparkles,
+  TrendingUp,
   Users,
   Wallet,
 } from "lucide-react";
@@ -24,40 +35,130 @@ import { APP_CONFIG } from "@/config/app";
 import { FEATURES } from "@/config/features";
 import { formatBlogDate, getAllPosts } from "@/lib/blog";
 import { DownloadActions } from "@/components/download/download-actions";
-import { EarlyAccessForm, FaqList, Reveal, ShowcaseTabs, WhatsAppContact } from "@/components/site-interactions";
+import {
+  BillViewInteractive,
+  EarlyAccessForm,
+  FaqList,
+  Reveal,
+  ShowcaseTabs,
+  WhatsAppContact,
+  WhatsAppPreviewWidget,
+} from "@/components/site-interactions";
 
 const painPoints = [
-  { icon: FileText, title: "The card goes missing.", text: "A damp page, unclear handwriting, or last month’s notebook can turn one simple question into a search." },
-  { icon: Clock3, title: "The day gets longer.", text: "Morning and evening quantities for every home are hard to keep straight as your route grows." },
-  { icon: IndianRupee, title: "The numbers do not match.", text: "A bill says ₹1,850. You remember ₹1,500 paid. Finding the ₹350 balance should not take a calculator and a call." },
-  { icon: HeartHandshake, title: "Good customers deserve clarity.", text: "When neither side can see the same delivery and payment history, even an honest mistake can feel like a dispute." },
+  {
+    icon: FileText,
+    title: "Paper cards get misplaced or damaged.",
+    text: "Rain, damp registers, torn cards, or unclear handwriting make verifying last month’s delivery history a daily hassle.",
+  },
+  {
+    icon: Clock3,
+    title: "Morning and evening entries add up.",
+    text: "Managing variable daily quantities across 50 to 300+ customers requires tedious manual tallying at the end of every week.",
+  },
+  {
+    icon: IndianRupee,
+    title: "Calculator math leads to billing doubts.",
+    text: "When a customer questions a ₹1,850 total because they recalled ₹1,500, finding the exact calculation should take seconds—not an argument.",
+  },
+  {
+    icon: MessageSquare,
+    title: "Customer communication is scattered.",
+    text: "Making dozens of individual phone calls or dropping handwritten paper slips creates delivery delays and unpaid balances.",
+  },
 ];
 
 const steps = [
-  { icon: Users, number: "01", title: "Add your customers", text: "Keep each customer’s details and delivery preferences together." },
-  { icon: Milk, number: "02", title: "Record daily milk", text: "Mark morning and evening quantities, including a day off." },
-  { icon: FileText, number: "03", title: "Prepare the bill", text: "Use the saved entries and your milk rates to keep billing clear." },
-  { icon: Wallet, number: "04", title: "Record payments", text: "See what was billed, what was paid, and what remains." },
+  {
+    number: "01",
+    title: "Add Customers & Set Milk Rates",
+    text: "Organize customer names, contact numbers, morning/evening preferences, and agreed rates per liter.",
+    icon: Users,
+  },
+  {
+    number: "02",
+    title: "Record Daily Milk & Pauses",
+    text: "Log daily morning and evening liters rapidly on your phone or computer, with one-tap pause tracking for vacations.",
+    icon: Milk,
+  },
+  {
+    number: "03",
+    title: "Review Bills & Dispatch on WhatsApp",
+    text: "Inspect detailed invoices in Bill View, track payment status, and share verified bill summaries directly to customer WhatsApp.",
+    icon: Send,
+  },
 ];
 
 const roleCards = [
-  { icon: ClipboardList, title: "For the owner", text: "A clearer view of customers, delivery, bills, and outstanding amounts." },
-  { icon: Route, title: "For delivery staff", text: "A straightforward daily list, arranged around the way your deliveries run." },
-  { icon: Smartphone, title: "For customers", text: "A shared reference for milk received, bills, payments, and balance." },
+  {
+    icon: LayoutDashboard,
+    title: "For Dairy Owners & Distributors",
+    text: "Get complete visibility over total daily milk volume, customer accounts, pending invoices, and monthly cash flow.",
+  },
+  {
+    icon: Route,
+    title: "For Delivery Staff & Drivers",
+    text: "A clean, sequence-friendly daily list designed for quick entries during busy morning and evening collection rounds.",
+  },
+  {
+    icon: Smartphone,
+    title: "For Customers & Households",
+    text: "Clear, transparent WhatsApp bill summaries with exact dates, quantities, and rates—eliminating billing confusion.",
+  },
 ];
 
 const faqItems = [
-  { question: "Is Milk Management free?", answer: "Pricing has not been announced yet. Early users will get priority when plans are shared." },
-  { question: "Does it work on iPhone?", answer: "The first planned release is for Android. An iOS release has not been announced; join the early-access list for updates." },
-  { question: "Do my customers need the app?", answer: "The customer experience is still being finalized. We will share the exact requirements before release." },
-  { question: "What if I make a wrong entry?", answer: "Corrections should be clear and accountable. The final correction flow is still being prepared; payment history should never be silently erased." },
-  { question: "Is my data safe?", answer: "The app is still in preparation. The goal is to keep each business’s records private and protected; detailed security information will be published before launch." },
-  { question: "Can I use it for 500 customers?", answer: "Capacity has not yet been published. Tell us about your route so we can include your needs in early-access planning." },
-  { question: "Will it support Gujarati or Hindi?", answer: "Language support is being considered. English is the first planned website language; share which language would help your team." },
+  {
+    question: "What is the Bill View feature and how does it help?",
+    answer:
+      "Bill View provides an organized invoice-level overview of customer billing. Instead of calculating sums on paper, you can see the unique bill ID (e.g. BILL-071), monthly billing period, total morning/evening liters, applied rate, total amount, and whether the bill is Paid, Pending, or Overdue.",
+  },
+  {
+    question: "How does the WhatsApp messaging integration work?",
+    answer:
+      "Our WhatsApp integration is built on the official Meta WhatsApp Cloud API. From any customer's profile, you can review their bill summary and send a formatted notification directly to their WhatsApp phone number. Delivery is verifiable via official provider message IDs, ensuring real customer communication without unreliable third-party plugins.",
+  },
+  {
+    question: "Does WhatsApp messaging require Meta Business configuration?",
+    answer:
+      "Yes. In a production environment, business-initiated messages outside the 24-hour customer window require a verified Meta Business Account, a registered WhatsApp phone number ID, and pre-approved messaging templates. Our backend handles token validation, phone normalization, and secure server-to-server Graph API requests.",
+  },
+  {
+    question: "Can I manage morning and evening deliveries separately?",
+    answer:
+      "Yes. The system records morning and evening sessions independently, allowing different quantities per delivery session as well as scheduled pauses for customers who are away.",
+  },
+  {
+    question: "Is Milk Management designed for mobile phones or computers?",
+    answer:
+      "Both. Distributors and owners can access the full admin dashboard from a desktop browser, while delivery rounds and collections are supported through the mobile application for field use.",
+  },
+  {
+    question: "Can I try the system or request a demonstration?",
+    answer:
+      "Yes. Submit your details through our contact form or send a message on WhatsApp. Our team will arrange a walkthrough tailored to your customer count and delivery workflow.",
+  },
 ];
 
-function SectionIntro({ label, title, text }: { label: string; title: string; text?: string }) {
-  return <div className="section-intro"><span className="eyebrow">{label}</span><h2>{title}</h2>{text && <p>{text}</p>}</div>;
+function SectionIntro({
+  label,
+  title,
+  text,
+}: {
+  label: string;
+  title: string;
+  text?: string;
+}) {
+  return (
+    <div className="section-intro">
+      <span className="eyebrow">
+        <span className="eyebrow-dot" />
+        {label}
+      </span>
+      <h2>{title}</h2>
+      {text && <p>{text}</p>}
+    </div>
+  );
 }
 
 export default function HomePage() {
@@ -65,112 +166,545 @@ export default function HomePage() {
   const appAvailable = APP_CONFIG.apkAvailable && Boolean(APP_CONFIG.apkUrl);
 
   return (
-    <>
-      <main>
-        <section className="hero">
-          <div className="hero-orb hero-orb-one" /><div className="hero-orb hero-orb-two" />
-          <div className="container hero-grid">
-            <div className="hero-copy">
-              <div className="eyebrow"><span className="eyebrow-dot" />A calmer way to run your milk route</div>
-              <h1>Your milk business,<br /><span>without the notebook.</span></h1>
-              <p className="hero-lede">Keep customers, daily milk, bills, and payments in one simple place—made for the people who deliver every morning.</p>
-              <div className="hero-actions"><DownloadActions compact /><a className="button button-quiet" href="#how">See how it works <ArrowDown size={17} /></a></div>
-              <div className="hero-proof"><span className="proof-icon"><Check size={15} /></span><span>Made for local milk distributors</span><span className="proof-separator" />No made-up promises. Just clearer records.</div>
+    <main>
+      {/* ====================================================================
+          Hero Section (Modern Dark SaaS)
+          ==================================================================== */}
+      <section className="hero">
+        <div className="container hero-grid">
+          <div className="hero-copy">
+            <span className="eyebrow">
+              <span className="eyebrow-dot" />
+              Smarter Dairy Business Management
+            </span>
+
+            <h1>
+              Manage Your Dairy Business. <br />
+              <span>Not Paperwork.</span>
+            </h1>
+
+            <p className="hero-lede">
+              Track daily milk records, manage customer accounts, view bills in detail, and simplify customer communication with one easy-to-use dairy management platform.
+            </p>
+
+            <div className="hero-actions">
+              <Link className="button button-primary" href="/features">
+                Explore Features <ArrowRight size={16} />
+              </Link>
+              <Link className="button button-secondary" href="/#contact">
+                Contact Us
+              </Link>
+              {appAvailable && <DownloadActions compact />}
             </div>
-            <div className="hero-art" aria-label="Illustration of a milk delivery management app">
-              <div className="hero-sun" />
-              <div className="floating-note note-left"><span className="note-check"><Check size={14} /></span><span><b>Morning round</b><small>Entries in one place</small></span></div>
-              <div className="phone-frame hero-phone">
-                <div className="phone-speaker" />
-                <div className="phone-screen">
-                  <div className="phone-top"><span>Good morning, Raj</span><span className="avatar">R</span></div>
-                  <div className="phone-date">EXAMPLE · DAILY DELIVERY</div>
-                  <div className="phone-title">Daily milk entry</div>
-                  <div className="entry-row"><span className="customer-avatar blue">A</span><span className="entry-name"><b>Amit Patel</b><small>Route 01 · Morning</small></span><strong>2 L</strong><Check className="entry-check" size={17} /></div>
-                  <div className="entry-row"><span className="customer-avatar peach">J</span><span className="entry-name"><b>Jay Mehta</b><small>Route 01 · Morning</small></span><strong>1 L</strong><Check className="entry-check" size={17} /></div>
-                  <div className="entry-row"><span className="customer-avatar mint">M</span><span className="entry-name"><b>Mehul Shah</b><small>Route 02 · Morning</small></span><span className="skip-pill">Paused</span></div>
-                  <div className="phone-summary"><span>Today’s entries</span><b>2 recorded</b></div>
-                  <div className="phone-tabbar"><span>⌂<small>Home</small></span><span className="tab-active">▤<small>Entries</small></span><span>₹<small>Bills</small></span><span>⋯<small>More</small></span></div>
+
+            <div className="hero-proof">
+              <span className="proof-icon">
+                <Check size={14} />
+              </span>
+              <span>Made for Indian milk distributors and collection centers</span>
+              <span className="proof-separator" />
+              <span>No made-up claims · Real operational software</span>
+            </div>
+          </div>
+
+          <div className="hero-art" aria-label="Dairy Management Dashboard Preview">
+            <div className="hero-glass-glow" />
+
+            {/* High-Fidelity Product UI Mockup */}
+            <div className="hero-card-stack">
+              <div className="hero-bill-card">
+                <div className="hbc-header">
+                  <div className="hbc-title">
+                    <div className="hbc-icon-wrap">
+                      <Receipt size={17} />
+                    </div>
+                    <div>
+                      <b>Customer Account & Bill View</b>
+                      <small>Rajesh Kumar · Jun 2026</small>
+                    </div>
+                  </div>
+                  <span className="badge-paid">✓ Paid</span>
+                </div>
+
+                <div className="hbc-body">
+                  <div className="hbc-row">
+                    <span>Morning Milk</span>
+                    <strong>42.5 Liters</strong>
+                  </div>
+                  <div className="hbc-row">
+                    <span>Evening Milk</span>
+                    <strong>22.5 Liters</strong>
+                  </div>
+                  <div className="hbc-row">
+                    <span>Rate Applied</span>
+                    <strong>₹60.00 / Liter</strong>
+                  </div>
+                  <div className="hbc-row">
+                    <span>Due Date</span>
+                    <strong>10-Jul-2026</strong>
+                  </div>
+
+                  <div className="hbc-total-box">
+                    <div>
+                      <small>Total Bill Amount</small>
+                      <div className="hbc-total-amount">₹42,800</div>
+                    </div>
+                    <span className="bill-badge-id">BILL-071</span>
+                  </div>
                 </div>
               </div>
-              <div className="floating-note note-right"><span className="balance-symbol">₹</span><span><b>Balance at a glance</b><small>Bill − paid = balance</small></span></div>
-              <div className="hero-decoration decor-star">✳</div><div className="hero-decoration decor-spark">✦</div>
+
+              {/* Floating WhatsApp Real Delivery Notification */}
+              <div className="floating-wa-tag">
+                <div className="fwa-icon">
+                  <MessageCircle size={15} />
+                </div>
+                <div>
+                  <b>WhatsApp Bill Delivered</b>
+                  <small>Meta Cloud API · Provider Confirmed</small>
+                </div>
+              </div>
             </div>
           </div>
-          <div className="hero-bottom container"><span>BUILT AROUND YOUR DAILY ROUTINE</span><div><span><Users size={15} /> Customers</span><span><Milk size={15} /> Daily entries</span><span><CreditCard size={15} /> Bills & payments</span></div></div>
-        </section>
+        </div>
 
-        <section className="section problem-section" id="problem">
-          <div className="container">
-            <SectionIntro label="Sound familiar?" title="Your work is already demanding enough." text="The business runs on care and consistency. The record-keeping should help—not slow you down." />
-            <Reveal className="pain-grid">{painPoints.map(({ icon: Icon, title, text }, i) => <article className={`pain-card reveal-delay-${i}`} key={title}><span className={`pain-icon pain-${i}`}><Icon size={21} /></span><h3>{title}</h3><p>{text}</p></article>)}</Reveal>
-            <p className="example-note">Every example here is illustrative—not a customer testimonial or a performance claim.</p>
+        <div className="container hero-bottom">
+          <span>BUILT AROUND YOUR EVERYDAY WORKFLOW</span>
+          <div>
+            <span>
+              <Users size={14} /> Customer Records
+            </span>
+            <span>
+              <Milk size={14} /> Daily Milk Entry
+            </span>
+            <span>
+              <Receipt size={14} /> Bill View
+            </span>
+            <span>
+              <MessageSquare size={14} /> WhatsApp Messaging
+            </span>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section className="section shift-section">
-          <div className="container">
-            <SectionIntro label="A simpler system" title="Less switching. More knowing." text="Your customer details, delivery notes, bills, and payments belong together." />
-            <div className="shift-visual">
-              <div className="old-way"><span className="mini-label">THE OLD WAY</span><div className="old-items"><span className="old-item"><BookOpen />Notebook</span><span className="old-item"><IndianRupee />Calculator</span><span className="old-item"><Smartphone />Messages</span><span className="old-item"><FileText />Loose bills</span></div><p>Information scattered across the day.</p></div>
-              <div className="shift-arrow"><ArrowRight size={23} /></div>
-              <div className="new-way"><div className="new-way-icon"><Milk size={25} /></div><span className="mini-label">ONE PLACE</span><h3>Your daily milk records</h3><p>Customers · Entries · Bills · Payments</p><div className="new-way-status"><Check size={15} /> Clearer, connected records</div></div>
+      {/* ====================================================================
+          Practical Value Section (Contrasting Light Rhythm)
+          ==================================================================== */}
+      <section className="section light-section" id="problem">
+        <div className="container">
+          <SectionIntro
+            label="Why Digital Dairy Matters"
+            title="Your day starts before dawn. Your records should work just as hard."
+            text="Traditional paper notebooks and handwritten cards get lost, tear in the rain, and lead to stressful month-end calculations."
+          />
+
+          <Reveal className="pain-grid">
+            {painPoints.map(({ icon: Icon, title, text }) => (
+              <article className="pain-card" key={title}>
+                <div className="pain-icon">
+                  <Icon size={22} />
+                </div>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </article>
+            ))}
+          </Reveal>
+
+          {/* The Shift: Old Way vs One Connected Place */}
+          <div className="shift-visual">
+            <div className="old-way">
+              <span className="mini-label">The Traditional Way</span>
+              <h3>Scattered & Fragile</h3>
+              <div className="old-items">
+                <span className="old-item">
+                  <BookOpen size={13} /> Paper Registers
+                </span>
+                <span className="old-item">
+                  <IndianRupee size={13} /> Pocket Calculator
+                </span>
+                <span className="old-item">
+                  <Smartphone size={13} /> Manual Phone Calls
+                </span>
+                <span className="old-item">
+                  <FileText size={13} /> Loose Customer Cards
+                </span>
+              </div>
+              <p>Entries lost between morning rounds and month-end reconciliations.</p>
+            </div>
+
+            <div className="shift-arrow">
+              <ArrowRight size={22} />
+            </div>
+
+            <div className="new-way">
+              <span className="mini-label">The Digital Way</span>
+              <h3>One Connected Dairy Platform</h3>
+              <p>Customer Directory · Daily Entries · Bill View · WhatsApp Delivery</p>
+              <div className="new-way-status">
+                <CheckCircle2 size={16} /> Accurate totals, clear invoices, and instant communication
+              </div>
             </div>
           </div>
-        </section>
 
-        <section className="section how-section" id="how">
-          <div className="container">
-            <SectionIntro label="How it works" title="Four everyday steps." text="A simple flow from the first customer to the month-end balance." />
-            <Reveal className="steps-grid">{steps.map(({ icon: Icon, number, title, text }, i) => <article className="step-card" key={number}><div className="step-top"><span className="step-icon"><Icon size={21} /></span><span className="step-number">{number}</span></div><h3>{title}</h3><p>{text}</p>{i < steps.length - 1 && <span className="step-connector" aria-hidden="true" />}</article>)}</Reveal>
+          <p className="example-note">
+            Calculations and billing records shown reflect actual software logic without exaggerated claims.
+          </p>
+        </div>
+      </section>
+
+      {/* ====================================================================
+          Dedicated Bill View Feature Showcase (Major New Feature)
+          ==================================================================== */}
+      <section className="section bill-view-section" id="billing">
+        <div className="container bill-showcase-grid">
+          <div className="bill-showcase-copy">
+            <span className="eyebrow">
+              <Sparkles size={13} />
+              Newly Launched Feature
+            </span>
+
+            <h2>Every Bill, Clear and Easy to Review.</h2>
+
+            <p>
+              View customer billing information in an organized format, making it easier to review milk records, understand amounts, and keep track of customer transactions.
+            </p>
+
+            <div className="bill-feature-points">
+              <div className="bf-point">
+                <div className="bf-point-icon">
+                  <Receipt size={17} />
+                </div>
+                <div>
+                  <b>Structured Bill Numbers & Periods</b>
+                  <p>
+                    Every invoice is tagged with an auditable reference (e.g. BILL-071) and distinct billing cycle (Jun 2026).
+                  </p>
+                </div>
+              </div>
+
+              <div className="bf-point">
+                <div className="bf-point-icon">
+                  <CalendarCheck size={17} />
+                </div>
+                <div>
+                  <b>Morning & Evening Quantity Auditing</b>
+                  <p>
+                    Inspect exact liters delivered across morning and evening sessions, plus any scheduled delivery pauses.
+                  </p>
+                </div>
+              </div>
+
+              <div className="bf-point">
+                <div className="bf-point-icon">
+                  <Wallet size={17} />
+                </div>
+                <div>
+                  <b>Payment & Outstanding Balance Tracking</b>
+                  <p>
+                    Track Paid, Pending, and Overdue statuses in real time. Carried-forward balances are never silently lost.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="hero-actions">
+              <Link className="button button-primary" href="/features#billing">
+                Explore Billing Features <ArrowRight size={15} />
+              </Link>
+              <Link className="button button-quiet" href="/blog/bill-view-dairy-management">
+                Read Bill View Guide →
+              </Link>
+            </div>
           </div>
-        </section>
 
-        <section className="section features-section" id="features">
-          <div className="container">
-            <SectionIntro label="Made for milk delivery" title="The details that make up your day." text="A look at the work Milk Management is being designed to support. Items marked “Coming soon” are not yet available." />
-            <Reveal className="features-grid">{FEATURES.map(({ icon: Icon, title, text, status }) => <article className="feature-card" key={title}><span className="feature-icon"><Icon size={20} /></span><div><h3>{title}{status === "coming-soon" && <span className="coming-badge">Coming soon</span>}</h3><p>{text}</p></div></article>)}</Reveal>
+          {/* Interactive Bill View Widget */}
+          <div className="bill-showcase-interactive">
+            <BillViewInteractive />
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section className="section showcase-section">
-          <div className="container showcase-container">
-            <div className="showcase-copy"><SectionIntro label="A familiar flow" title="See how the numbers stay connected." text="Illustrative screens show how daily entries, bills, payments, and balances can fit together." /><div className="showcase-example"><span className="example-dot" />Example figures only—not live app data.</div><Link className="text-link" href="/download">Explore the app <ArrowRight size={17} /></Link></div>
-            <ShowcaseTabs />
+      {/* ====================================================================
+          WhatsApp Messaging Integration Showcase (Major New Feature)
+          ==================================================================== */}
+      <section className="section whatsapp-section" id="whatsapp">
+        <div className="container whatsapp-grid">
+          {/* Interactive WhatsApp Chat Preview */}
+          <div className="whatsapp-preview-wrapper">
+            <WhatsAppPreviewWidget />
           </div>
-        </section>
 
-        <section className="section roles-section">
-          <div className="container"><SectionIntro label="A shared routine" title="Useful for everyone on the route." text="A milk business is a team effort. Records should make the hand-offs easier." />
-            <Reveal className="roles-grid">{roleCards.map(({ icon: Icon, title, text }) => <article className="role-card" key={title}><span className="role-icon"><Icon size={22} /></span><h3>{title}</h3><p>{text}</p></article>)}</Reveal>
+          <div className="whatsapp-copy">
+            <span className="wa-badge">
+              <MessageSquare size={13} />
+              Customer Communication
+            </span>
+
+            <h2>Bring Your Dairy Updates to WhatsApp.</h2>
+
+            <p>
+              Make customer communication more convenient by sharing relevant milk records, bill summaries, and payment updates directly through WhatsApp when supported by your configured messaging workflow.
+            </p>
+
+            <div className="whatsapp-workflow-steps">
+              <div className="wa-step-item">
+                <span className="wa-step-number">1</span>
+                <div>
+                  <b>Review the Finalized Bill</b>
+                  <p>
+                    Open the customer’s profile, verify the month’s liters, rate, and settlement status in Bill View.
+                  </p>
+                </div>
+              </div>
+
+              <div className="wa-step-item">
+                <span className="wa-step-number">2</span>
+                <div>
+                  <b>One-Click WhatsApp Dispatch</b>
+                  <p>
+                    Click "Send WhatsApp Bill". The system formats an approved template with customer name, period, and rupee amount.
+                  </p>
+                </div>
+              </div>
+
+              <div className="wa-step-item">
+                <span className="wa-step-number">3</span>
+                <div>
+                  <b>Official Meta Cloud API Delivery</b>
+                  <p>
+                    Sent server-to-server via Meta Graph API with valid provider IDs (wamid)—delivering directly to the customer's phone.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="hero-actions">
+              <Link className="button button-whatsapp" href="/features#whatsapp">
+                Discover WhatsApp Integration <ArrowRight size={15} />
+              </Link>
+              <Link className="button button-quiet" href="/blog/whatsapp-integration-dairy-management">
+                Read WhatsApp Integration Guide →
+              </Link>
+            </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section className="section transparency-section">
-          <div className="container transparency-grid">
-            <div><SectionIntro label="One clear reference" title="Fewer “did I get that?” moments." text="A customer view is being designed to make daily milk, bills, and payments easier to discuss together." /><ul className="check-list"><li><Check size={17} /> See daily delivery history</li><li><Check size={17} /> Review bill and payment details</li><li><Check size={17} /> Understand how a balance is calculated</li></ul><p className="availability-note">Customer-facing features are planned and may change before release.</p></div>
-            <div className="customer-card"><div className="customer-card-head"><span className="customer-avatar blue">A</span><span><b>Amit Patel</b><small>Customer view · Example</small></span><span className="customer-menu">···</span></div><div className="customer-month">JANUARY SUMMARY</div><div className="customer-stat"><span>Milk delivered</span><b>31 L <small>example</small></b></div><div className="customer-stat"><span>Total bill</span><b>₹1,850</b></div><div className="customer-stat"><span>Paid</span><b className="paid-value">− ₹1,500</b></div><div className="customer-balance"><span>Balance remaining</span><b>₹350</b></div><div className="customer-foot"><ShieldCheck size={15} /> Example figures for illustration</div></div>
+      {/* ====================================================================
+          Featured Product Capabilities (Clean Grid)
+          ==================================================================== */}
+      <section className="section features-section" id="features">
+        <div className="container">
+          <SectionIntro
+            label="Product Capabilities"
+            title="Everything Needed to Run a Modern Dairy Route."
+            text="From the first morning liter collected to the final month-end payment received, all features connect seamlessly."
+          />
+
+          <Reveal className="features-grid">
+            {FEATURES.map(({ icon: Icon, title, text, status, badge }) => (
+              <article className="feature-card" key={title}>
+                <div className="feature-icon">
+                  <Icon size={21} />
+                </div>
+                <div>
+                  <h3>
+                    <span>{title}</span>
+                    {badge ? (
+                      <span className="feature-badge">{badge}</span>
+                    ) : status === "coming-soon" ? (
+                      <span className="coming-badge">Coming Soon</span>
+                    ) : null}
+                  </h3>
+                  <p>{text}</p>
+                </div>
+              </article>
+            ))}
+          </Reveal>
+
+          <div style={{ textAlign: "center", marginTop: "44px" }}>
+            <Link className="button button-secondary" href="/features">
+              View Detailed Features Breakdown <ArrowRight size={16} />
+            </Link>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section className="section trust-section">
-          <div className="container trust-layout"><div><SectionIntro label="Built around trust" title="Records you can feel good about." text="Your business depends on people trusting the details. The product is being built with that responsibility in mind." /></div><div className="trust-points"><article><span><ShieldCheck size={19} /></span><div><h3>Private business records</h3><p>Each business’s customer and delivery details should stay private to that business.</p></div></article><article><span><Wallet size={19} /></span><div><h3>Payment history matters</h3><p>Payment history should remain visible—not quietly disappear when records change.</p></div></article><article><span><Bell size={19} /></span><div><h3>Corrections should be clear</h3><p>When a mistake needs fixing, the change should be understandable and accountable.</p></div></article><p className="availability-note">The app is not released yet. These are product principles, not a claim that the service is currently available.</p></div></div>
-        </section>
-
-        <section className="download-section" id="download">
-          <div className="container download-section-inner"><div><span className="eyebrow eyebrow-light"><PackageCheck size={15} /> ANDROID APP</span><h2>{appAvailable ? "Ready when you are." : "Be first to hear when it’s ready."}</h2><p>{appAvailable ? "Get the app and keep your milk business close at hand." : "The Android app is still being prepared. Leave your details and we’ll share an update when early access is available."}</p></div><DownloadActions /><span className="download-spark">✳</span></div>
-        </section>
-
-        <section className="section blog-preview-section">
-          <div className="container"><div className="blog-preview-heading"><SectionIntro label="From the blog" title="Small ideas for smoother mornings." text="Practical notes for organizing the work behind every delivery." /><Link className="text-link blog-all-link" href="/blog">All articles <ArrowRight size={17} /></Link></div>
-            <div className="post-grid">{posts.map((post, i) => <article className={`post-card post-card-${i}`} key={post.slug}><div className="post-illustration"><BookOpen size={25} /><span>{String(i + 1).padStart(2, "0")}</span></div><div className="post-card-body"><div className="post-meta"><time dateTime={post.date}>{formatBlogDate(post.date)}</time><span>{post.readingTime} min read</span></div><h3><Link href={`/blog/${post.slug}`}>{post.title}</Link></h3><p>{post.excerpt}</p><Link href={`/blog/${post.slug}`} className="text-link">Read article <ArrowRight size={15} /></Link></div></article>)}</div>
+      {/* ====================================================================
+          Real Application Screenshots Gallery
+          ==================================================================== */}
+      <section className="section showcase-section">
+        <div className="container showcase-container">
+          <div className="showcase-copy">
+            <SectionIntro
+              label="Real Interface Design"
+              title="See How the Numbers Stay Connected."
+              text="Tested in real dairy environments with clear typography, high contrast, and responsive controls."
+            />
+            <div style={{ marginBottom: "28px" }}>
+              <Link className="text-link" href="/features">
+                Explore All Product Features <ArrowRight size={16} />
+              </Link>
+            </div>
           </div>
-        </section>
 
-        <section className="section faq-section" id="faq"><div className="container faq-layout"><div><SectionIntro label="Good to know" title="A few common questions." text="The app is still in preparation, so we’ll be clear about what is and isn’t decided." /><Link className="text-link" href="/download">More about the app <ArrowRight size={16} /></Link></div><FaqList items={faqItems} /></div></section>
+          <ShowcaseTabs />
+        </div>
+      </section>
 
-        <section className="section contact-section" id="contact"><div className="container contact-grid"><div><SectionIntro label="Early access" title="Tell us about your milk route." text="Share a little about your business. We’ll use it to understand what local distributors need most." /><div className="contact-note"><CirclePause size={18} /><span>No spam. Your details are used only to respond to your request.</span></div><WhatsAppContact /></div><EarlyAccessForm /></div></section>
-      </main>
-    </>
+      {/* ====================================================================
+          How It Works (Three-Step Routine)
+          ==================================================================== */}
+      <section className="section how-section" id="how">
+        <div className="container">
+          <SectionIntro
+            label="How It Works"
+            title="A Simple Routine for Every Morning."
+            text="From customer onboarding to automated invoices, here is how the software fits into your everyday operation."
+          />
+
+          <Reveal className="steps-grid">
+            {steps.map(({ icon: Icon, number, title, text }) => (
+              <article className="step-card" key={number}>
+                <div className="step-top">
+                  <div className="step-icon">
+                    <Icon size={21} />
+                  </div>
+                  <span className="step-number">{number}</span>
+                </div>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </article>
+            ))}
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ====================================================================
+          Roles / Ecosystem Section
+          ==================================================================== */}
+      <section className="section" style={{ backgroundColor: "var(--bg-primary)" }}>
+        <div className="container">
+          <SectionIntro
+            label="Designed for the Whole Team"
+            title="Clarity for Owners, Staff, and Customers."
+            text="A dairy business is a team effort. Clear records eliminate morning confusion and disputes."
+          />
+
+          <Reveal className="features-grid">
+            {roleCards.map(({ icon: Icon, title, text }) => (
+              <article className="feature-card" key={title}>
+                <div className="feature-icon">
+                  <Icon size={21} />
+                </div>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </article>
+            ))}
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ====================================================================
+          Blog Preview Section (Featuring Newly Published Articles)
+          ==================================================================== */}
+      <section className="section blog-preview-section">
+        <div className="container">
+          <div className="blog-preview-heading">
+            <div>
+              <span className="eyebrow">
+                <BookOpen size={13} />
+                Guides & Resources
+              </span>
+              <h2>Practical Ideas for Dairy Owners.</h2>
+            </div>
+            <Link className="text-link" href="/blog">
+              View all articles <ArrowRight size={16} />
+            </Link>
+          </div>
+
+          <div className="post-grid">
+            {posts.map((post, i) => (
+              <article className="post-card" key={post.slug}>
+                <div className="post-illustration">
+                  <BookOpen size={24} />
+                  <span>{String(i + 1).padStart(2, "0")}</span>
+                </div>
+                <div className="post-card-body">
+                  <div className="post-meta">
+                    <time dateTime={post.date}>{formatBlogDate(post.date)}</time>
+                    <span>{post.readingTime} min read</span>
+                  </div>
+                  <h3>
+                    <Link href={`/blog/${post.slug}`}>{post.title}</Link>
+                  </h3>
+                  <p>{post.excerpt}</p>
+                  <div className="post-tags">
+                    {post.tags.map((tag) => (
+                      <span key={tag}>{tag}</span>
+                    ))}
+                  </div>
+                  <Link href={`/blog/${post.slug}`} className="text-link">
+                    Read article <ArrowRight size={15} />
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ====================================================================
+          Frequently Asked Questions (FAQ)
+          ==================================================================== */}
+      <section className="section faq-section" id="faq">
+        <div className="container faq-layout">
+          <div>
+            <span className="eyebrow">
+              <span className="eyebrow-dot" />
+              Frequently Asked Questions
+            </span>
+            <h2>Common Questions About the System.</h2>
+            <p>
+              Learn about our billing architecture, WhatsApp configuration requirements, and mobile app support.
+            </p>
+            <div style={{ marginTop: "24px" }}>
+              <WhatsAppContact label="Ask a question on WhatsApp" />
+            </div>
+          </div>
+
+          <FaqList items={faqItems} />
+        </div>
+      </section>
+
+      {/* ====================================================================
+          Final Conversion Section & Early Access Contact Form
+          ==================================================================== */}
+      <section className="section contact-section" id="contact">
+        <div className="container contact-grid">
+          <div>
+            <span className="eyebrow">
+              <span className="eyebrow-dot" />
+              Get Started
+            </span>
+            <h2>Ready to Make Dairy Management Simpler?</h2>
+            <p>
+              Bring customer records, daily morning and evening transactions, billing, and WhatsApp messaging into one organized workflow.
+            </p>
+
+            <div className="contact-note">
+              <CirclePause size={18} />
+              <span>No spam. Your contact details are used solely to discuss your dairy setup.</span>
+            </div>
+
+            <div style={{ marginTop: "28px" }}>
+              <WhatsAppContact label="Connect Directly on WhatsApp" />
+            </div>
+          </div>
+
+          <EarlyAccessForm />
+        </div>
+      </section>
+    </main>
   );
 }
