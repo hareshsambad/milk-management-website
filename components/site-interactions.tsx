@@ -59,6 +59,7 @@ export function MobileNav() {
           <Link href="/features#whatsapp">WhatsApp</Link>
           <Link href="/#how">How It Works</Link>
           <Link href="/blog">Blog</Link>
+          <Link href="/admin" className="text-emerald-400 font-medium">Admin</Link>
           <Link href="/#contact">Contact</Link>
         </nav>
 
@@ -97,6 +98,9 @@ export function MobileNav() {
           </Link>
           <Link href="/blog" onClick={() => setOpen(false)}>
             Blog & Guides
+          </Link>
+          <Link href="/admin" onClick={() => setOpen(false)} className="text-emerald-400 font-semibold">
+            Admin Portal
           </Link>
           <Link href="/#contact" onClick={() => setOpen(false)}>
             Contact Us
