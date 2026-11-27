@@ -12,6 +12,7 @@ import {
   Clock3,
   Copy,
   DollarSign,
+  Download,
   FileCheck,
   FileText,
   IndianRupee,
@@ -29,11 +30,21 @@ import {
 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { APP_CONFIG } from "@/config/app";
+import { useAppVersion } from "@/lib/use-app-version";
+import { trackDownload } from "@/lib/analytics";
 import { sectionRevealTransition, sectionRevealVariants } from "@/lib/animations";
 import type { BlogPost } from "@/lib/blog";
 
 export function MobileNav() {
   const [open, setOpen] = useState(false);
+  const versionInfo = useAppVersion();
+  const [downloading, setDownloading] = useState(false);
+
+  const handleDownload = () => {
+    trackDownload();
+    setDownloading(true);
+    setTimeout(() => setDownloading(false), 2500);
+  };
 
   return (
     <header className="site-header">
@@ -57,6 +68,7 @@ export function MobileNav() {
           <Link href="/features">Features</Link>
           <Link href="/features#billing">Bill View</Link>
           <Link href="/features#whatsapp">WhatsApp</Link>
+          <Link href="/download">Download</Link>
           <Link href="/#how">How It Works</Link>
           <Link href="/blog">Blog</Link>
           <Link href="/admin" className="text-emerald-400 font-medium">Admin</Link>
@@ -64,9 +76,16 @@ export function MobileNav() {
         </nav>
 
         <div className="header-actions">
-          <Link className="button button-primary nav-cta" href="/#contact">
-            Get Started <ArrowRight size={15} />
-          </Link>
+          <a
+            className="button button-primary nav-cta"
+            href={versionInfo.downloadUrl}
+            download="DairyDesk_latest.apk"
+            onClick={handleDownload}
+            title={`Download DairyDesk v${versionInfo.latestVersion} APK`}
+          >
+            <Download size={15} />
+            <span>{downloading ? "Downloading…" : "Get Application"}</span>
+          </a>
           <button
             className="menu-toggle"
             type="button"
@@ -93,6 +112,9 @@ export function MobileNav() {
           <Link href="/features#whatsapp" onClick={() => setOpen(false)}>
             WhatsApp Integration
           </Link>
+          <Link href="/download" onClick={() => setOpen(false)}>
+            Download APK & Setup
+          </Link>
           <Link href="/#how" onClick={() => setOpen(false)}>
             How It Works
           </Link>
@@ -105,13 +127,20 @@ export function MobileNav() {
           <Link href="/#contact" onClick={() => setOpen(false)}>
             Contact Us
           </Link>
-          <Link
-            href="/#contact"
+          <a
+            href={versionInfo.downloadUrl}
             className="button button-primary mobile-nav-cta"
-            onClick={() => setOpen(false)}
+            download="DairyDesk_latest.apk"
+            onClick={() => {
+              setOpen(false);
+              handleDownload();
+            }}
+            title={`Download DairyDesk v${versionInfo.latestVersion} APK`}
           >
-            Get Started <ArrowRight size={16} />
-          </Link>
+            <Download size={16} />
+            <span>{downloading ? "Downloading APK…" : "Get Application"}</span>
+            <small className="nav-version-badge">v{versionInfo.latestVersion}</small>
+          </a>
         </nav>
       )}
     </header>
@@ -645,8 +674,40 @@ export function EarlyAccessForm() {
   );
 }
 
+export function HeroDownloadButton() {
+  const versionInfo = useAppVersion();
+  const [downloading, setDownloading] = useState(false);
+
+  const handleClick = () => {
+    trackDownload();
+    setDownloading(true);
+    setTimeout(() => setDownloading(false), 2500);
+  };
+
+  return (
+    <div className="hero-download-group">
+      <a
+        href={versionInfo.downloadUrl}
+        className="button button-primary hero-main-download-btn"
+        download="DairyDesk_latest.apk"
+        onClick={handleClick}
+        title={`Download DairyDesk v${versionInfo.latestVersion} for Android`}
+      >
+        <Download size={18} />
+        <span>{downloading ? "Downloading DairyDesk APK…" : "Get Application"}</span>
+      </a>
+      <span className="hero-version-pill">
+        <Check size={12} className="text-emerald-400" />
+        Latest Release v{versionInfo.latestVersion} {versionInfo.apkSize ? `· ${versionInfo.apkSize}` : ""}
+      </span>
+    </div>
+  );
+}
+
 export function StickyDownloadBar() {
   const [visible, setVisible] = useState(true);
+  const versionInfo = useAppVersion();
+  const [downloading, setDownloading] = useState(false);
 
   useEffect(() => {
     const section = document.querySelector("#download, #contact");
@@ -658,22 +719,35 @@ export function StickyDownloadBar() {
     return () => observer.disconnect();
   }, []);
 
+  const handleDownloadClick = () => {
+    trackDownload();
+    setDownloading(true);
+    setTimeout(() => setDownloading(false), 2500);
+  };
+
   return (
     <div className={`sticky-download-bar${visible ? "" : " sticky-download-hidden"}`}>
       <div className="sticky-bar-info">
         <div className="sticky-dot" />
         <span>
-          <b>Milk Management System</b>
-          <small>Bill View & WhatsApp Delivery Ready</small>
+          <b>DairyDesk Milk Management</b>
+          <small>Android v{versionInfo.latestVersion} Ready · One-Tap Download</small>
         </span>
       </div>
       <div className="sticky-bar-actions">
-        <Link href="/features#billing" className="button button-secondary sticky-cta-subtle">
-          View Bill Feature
+        <Link href="/download" className="button button-secondary sticky-cta-subtle">
+          How to Install
         </Link>
-        <Link href="/#contact" className="button button-primary">
-          Request Demo <ArrowRight size={15} />
-        </Link>
+        <a
+          href={versionInfo.downloadUrl}
+          className="button button-primary"
+          download="DairyDesk_latest.apk"
+          onClick={handleDownloadClick}
+          title={`Download DairyDesk v${versionInfo.latestVersion} APK`}
+        >
+          <Download size={15} />
+          <span>{downloading ? "Downloading…" : "Get Application"}</span>
+        </a>
       </div>
     </div>
   );

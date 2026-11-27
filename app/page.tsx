@@ -39,6 +39,7 @@ import {
   BillViewInteractive,
   EarlyAccessForm,
   FaqList,
+  HeroDownloadButton,
   Reveal,
   ShowcaseTabs,
   WhatsAppContact,
@@ -188,13 +189,10 @@ export default function HomePage() {
             </p>
 
             <div className="hero-actions">
-              <Link className="button button-primary" href="/features">
+              <HeroDownloadButton />
+              <Link className="button button-secondary" href="/features">
                 Explore Features <ArrowRight size={16} />
               </Link>
-              <Link className="button button-secondary" href="/#contact">
-                Contact Us
-              </Link>
-              {appAvailable && <DownloadActions compact />}
             </div>
 
             <div className="hero-proof">
