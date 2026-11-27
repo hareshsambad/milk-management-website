@@ -83,8 +83,9 @@ export function MobileNav() {
             onClick={handleDownload}
             title={`Download DairyDesk v${versionInfo.latestVersion} APK`}
           >
-            <Download size={15} />
-            <span>{downloading ? "Downloading…" : "Get Application"}</span>
+            <Download size={14} />
+            <span className="nav-cta-text-full">{downloading ? "Downloading…" : "Get Application"}</span>
+            <span className="nav-cta-text-short">{downloading ? "Downloading…" : "Get App"}</span>
           </a>
           <button
             className="menu-toggle"
@@ -705,7 +706,7 @@ export function HeroDownloadButton() {
 }
 
 export function StickyDownloadBar() {
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(false);
   const versionInfo = useAppVersion();
   const [downloading, setDownloading] = useState(false);
 
