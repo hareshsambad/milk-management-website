@@ -78,7 +78,6 @@ function Footer() {
           <Link href="/features#whatsapp">WhatsApp Integration</Link>
           <Link href="/#how">How It Works</Link>
           <Link href="/download">Android Application</Link>
-          <Link href="/admin" className="text-emerald-400 font-medium">Admin Portal</Link>
         </div>
 
         <div className="footer-column">
