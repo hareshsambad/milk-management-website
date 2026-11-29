@@ -3,6 +3,7 @@
 import { useEffect, useState, useMemo, useCallback } from "react";
 import Link from "@/components/static-link";
 import { BACKEND_API_BASE } from "@/lib/api-config";
+import { PlanBadge, PlanEditor, type PlanSummary } from "@/components/admin/plan-editor";
 import {
   Users,
   Store,
@@ -38,7 +39,10 @@ interface Distributor {
   };
   customerCount: number;
   activeCustomerCount: number;
+  plan?: PlanSummary;
 }
+
+const TOKEN_KEY = "dairy_admin_token";
 
 interface Customer {
   cid: string;
@@ -84,6 +88,67 @@ export default function AdminPortalPage() {
   } | null>(null);
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [planFor, setPlanFor] = useState<Distributor | null>(null);
+
+  // Admin session: the /distributors API requires an admin bearer token.
+  const [token, setToken] = useState<string | null>(null);
+  const [tokenChecked, setTokenChecked] = useState(false);
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [loginError, setLoginError] = useState("");
+  const [loggingIn, setLoggingIn] = useState(false);
+
+  useEffect(() => {
+    try {
+      // Read after hydration: the page is prerendered, so sessionStorage only exists on the client.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setToken(sessionStorage.getItem(TOKEN_KEY));
+    } catch {}
+    setTokenChecked(true);
+  }, []);
+
+  const logout = useCallback(() => {
+    try {
+      sessionStorage.removeItem(TOKEN_KEY);
+    } catch {}
+    setToken(null);
+  }, []);
+
+  const authFetch = useCallback(
+    async (path: string, init: RequestInit = {}) => {
+      const res = await fetch(`${BACKEND_API_BASE}${path}`, {
+        ...init,
+        headers: { "Content-Type": "application/json", ...init.headers, Authorization: `Bearer ${token}` },
+      });
+      if (res.status === 401 || res.status === 403) logout();
+      return res;
+    },
+    [token, logout]
+  );
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoggingIn(true);
+    setLoginError("");
+    try {
+      const res = await fetch(`${BACKEND_API_BASE}/auth/admin/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: loginEmail.trim(), password: loginPassword }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.accessToken) throw new Error(data.message || "Login failed");
+      try {
+        sessionStorage.setItem(TOKEN_KEY, data.accessToken);
+      } catch {}
+      setToken(data.accessToken);
+      setLoginPassword("");
+    } catch (err: any) {
+      setLoginError(err?.message || "Login failed");
+    } finally {
+      setLoggingIn(false);
+    }
+  };
 
   const showToast = useCallback((text: string, type: "success" | "error" | "info" = "info") => {
     setToastMessage({ text, type });
@@ -96,7 +161,7 @@ export default function AdminPortalPage() {
   const fetchDistributors = useCallback(async () => {
     try {
       setLoadingDistributors(true);
-      const res = await fetch(`${BACKEND_API_BASE}/distributors`);
+      const res = await authFetch(`/distributors`);
       if (!res.ok) {
         throw new Error(`Failed to fetch distributors (${res.status})`);
       }
@@ -107,7 +172,7 @@ export default function AdminPortalPage() {
     } finally {
       setLoadingDistributors(false);
     }
-  }, [showToast]);
+  }, [showToast, authFetch]);
 
   // Fetch Customers with filters
   const fetchCustomers = useCallback(async () => {
@@ -127,7 +192,7 @@ export default function AdminPortalPage() {
         params.set("status", customerStatusFilter);
       }
 
-      const res = await fetch(`${BACKEND_API_BASE}/distributors/customers?${params.toString()}`);
+      const res = await authFetch(`/distributors/customers?${params.toString()}`);
       if (!res.ok) {
         throw new Error(`Failed to fetch customers (${res.status})`);
       }
@@ -138,17 +203,17 @@ export default function AdminPortalPage() {
     } finally {
       setLoadingCustomers(false);
     }
-  }, [selectedDistributorId, selectedDistributorNameQuery, customerSearch, customerStatusFilter, showToast]);
+  }, [selectedDistributorId, selectedDistributorNameQuery, customerSearch, customerStatusFilter, showToast, authFetch]);
 
   useEffect(() => {
-    fetchDistributors();
-  }, [fetchDistributors]);
+    if (token) fetchDistributors();
+  }, [fetchDistributors, token]);
 
   useEffect(() => {
-    if (activeTab === "customers") {
+    if (activeTab === "customers" && token) {
       fetchCustomers();
     }
-  }, [activeTab, fetchCustomers]);
+  }, [activeTab, fetchCustomers, token]);
 
   // Handle Distributor Status Toggle
   const handleToggleStatus = async (distributor: Distributor, newStatus: boolean) => {
@@ -156,9 +221,8 @@ export default function AdminPortalPage() {
     setProcessingDid(distributor.did);
 
     try {
-      const res = await fetch(`${BACKEND_API_BASE}/distributors/${encodeURIComponent(distributor.did)}/status`, {
+      const res = await authFetch(`/distributors/${encodeURIComponent(distributor.did)}/status`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ isActive: newStatus }),
       });
 
@@ -184,6 +248,22 @@ export default function AdminPortalPage() {
       showToast(err?.message || "Failed to update distributor status", "error");
     } finally {
       setProcessingDid(null);
+    }
+  };
+
+  const savePlan = async (distributor: Distributor, body: Record<string, unknown>) => {
+    try {
+      const res = await authFetch(`/distributors/${encodeURIComponent(distributor.did)}/plan`, {
+        method: "PATCH",
+        body: JSON.stringify(body),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || `Failed to save plan (${res.status})`);
+      setDistributors((list) => list.map((d) => (d.did === distributor.did ? { ...d, plan: data.plan } : d)));
+      setPlanFor(null);
+      showToast(`Plan saved for "${distributor.dairyName}".`, "success");
+    } catch (err: any) {
+      showToast(err?.message || "Failed to save plan", "error");
     }
   };
 
@@ -230,8 +310,41 @@ export default function AdminPortalPage() {
     setActiveTab("customers");
   };
 
+  if (!tokenChecked) return null;
+  if (!token) {
+    return (
+      <main className="min-h-screen bg-[#0B1512] text-[#F4F7F4] pt-24 pb-20 px-4 flex items-start justify-center">
+        <form onSubmit={handleLogin} className="w-full max-w-sm mt-10 p-6 rounded-2xl bg-[#111F19] border border-[#2A3B31] space-y-4">
+          <h1 className="text-xl font-semibold text-white flex items-center gap-2">
+            <ShieldAlert className="w-5 h-5 text-[#66D19E]" /> Admin login
+          </h1>
+          <label className="block text-xs text-[#B0BDB5] space-y-1">
+            <span>Email</span>
+            <input type="email" required autoComplete="username" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} className="w-full px-3 py-2 rounded-lg bg-[#182820] border border-[#2A3B31] text-white text-sm" />
+          </label>
+          <label className="block text-xs text-[#B0BDB5] space-y-1">
+            <span>Password</span>
+            <input type="password" required autoComplete="current-password" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} className="w-full px-3 py-2 rounded-lg bg-[#182820] border border-[#2A3B31] text-white text-sm" />
+          </label>
+          {loginError && <p role="alert" className="text-xs text-rose-300">{loginError}</p>}
+          <button type="submit" disabled={loggingIn} className="w-full py-2 rounded-lg bg-[#2E8B57] hover:bg-[#3aa76a] text-white text-sm font-semibold disabled:opacity-50">
+            {loggingIn ? "Signing in..." : "Sign in"}
+          </button>
+        </form>
+      </main>
+    );
+  }
+
   return (
     <main className="min-h-screen bg-[#0B1512] text-[#F4F7F4] pt-24 pb-20 px-4 sm:px-6 lg:px-8">
+      {planFor && (
+        <PlanEditor
+          dairyName={planFor.dairyName}
+          plan={planFor.plan}
+          onClose={() => setPlanFor(null)}
+          onSave={(body) => savePlan(planFor, body)}
+        />
+      )}
       {/* Toast Notification */}
       {toastMessage && (
         <div
@@ -547,6 +660,8 @@ export default function AdminPortalPage() {
                             <ArrowRight className="w-3 h-3 text-[#66D19E] ml-0.5" />
                           </button>
                         </div>
+
+                        <PlanBadge plan={dist.plan} />
                       </div>
 
                       {/* Action Footer */}
@@ -558,6 +673,14 @@ export default function AdminPortalPage() {
                         >
                           <span>Filter Customers</span>
                           <ArrowRight className="w-3 h-3" />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setPlanFor(dist)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#20342A] hover:bg-[#2E8B57]/40 border border-[#2A3B31] text-white"
+                        >
+                          Manage Plan
                         </button>
 
                         <button
