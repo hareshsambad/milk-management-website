@@ -6,7 +6,7 @@ export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = APP_CONFIG.siteUrl.replace(/\/$/, "");
-  const routes = ["/", "/features", "/download", "/blog", "/privacy"];
+  const routes = ["/", "/features", "/download", "/blog", "/privacy", "/delete-account"];
   return [
     ...routes.map((route) => ({
       url: `${base}${route}`,

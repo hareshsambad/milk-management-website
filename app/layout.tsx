@@ -86,6 +86,7 @@ function Footer() {
           <Link href="/blog/bill-view-dairy-management">Introducing Bill View</Link>
           <Link href="/blog/whatsapp-integration-dairy-management">WhatsApp Guide</Link>
           <Link href="/privacy">Privacy Notice</Link>
+          <Link href="/delete-account">Delete Account</Link>
           <Link href="/#faq">Frequently Asked Questions</Link>
         </div>
 
