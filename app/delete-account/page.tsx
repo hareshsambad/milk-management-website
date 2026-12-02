@@ -25,7 +25,7 @@ export default function DeleteAccountPage() {
             This page explains how users of{" "}
             <strong>{APP_CONFIG.appName}</strong> (developed by{" "}
             <strong>Haresh Sambad</strong>, Google Play package{" "}
-            <code>com.dairydesk.management</code>) can request permanent
+            <code>com.dairydesk.app</code>) can request permanent
             deletion of their account and associated data.
           </p>
 

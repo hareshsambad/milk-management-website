@@ -1,6 +1,6 @@
 export const APP_CONFIG = {
   appName: "DairyDesk Milk Management",
-  siteUrl: "https://milk-management-mu.vercel.app",
+  siteUrl: "https://milk-management-website.vercel.app",
   apiBaseUrl: process.env.NEXT_PUBLIC_API_URL || "https://iaj4y-3000.aiccloud.online",
   apkAvailable: true,
   apkUrl: "https://iaj4y-3000.aiccloud.online/app/download-latest",

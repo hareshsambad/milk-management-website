@@ -26,7 +26,7 @@ export default function PrivacyPage() {
             (&ldquo;we&rdquo;, &ldquo;our&rdquo;, or &ldquo;us&rdquo;) collects,
             uses, and protects information when you use the{" "}
             <strong>{APP_CONFIG.appName}</strong> Android/mobile application
-            (package <code>com.dairydesk.management</code>) and our website at{" "}
+            (package <code>com.dairydesk.app</code>) and our website at{" "}
             {APP_CONFIG.siteUrl}.
           </p>
 
